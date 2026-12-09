@@ -1,0 +1,42 @@
+name: FC 27 Unity Automated Build & Check
+on:
+push:
+branches: [ "main", "master" ]
+pull_request:
+branches: [ "main", "master" ]
+jobs:
+build-fc27-game:
+name: Build FC 27 Realistic Football (Windows & Android)
+runs-on: ubuntu-latest
+steps:
+# ১. আপনার GitHub রিপোজিটরি থেকে সব কোড চেকআউট করা
+- name: Checkout Repository Code
+uses: actions/checkout@v4
+with:
+lfs: true
+# ২. Unity লাইব্রেরি ক্যাশ করা যাতে বিল্ড দ্রুত হয়
+- name: Cache Unity Library
+uses: actions/cache@v4
+with:
+path: Library
+key: Library-${{ hashFiles('Assets/', 'Packages/', 'ProjectSettings/') }}
+restore-keys: |
+Library-
+# ৩. Unity GameCI বিল্ডার দিয়ে প্রজেক্ট কম্পাইল করা (Windows 64-bit)
+- name: Build Windows Standalone Executable
+uses: game-ci/unity-builder@v4
+env:
+UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+with:
+targetPlatform: StandaloneWindows64
+projectPath: .
+buildsPath: build
+buildName: FC27_Pro_PC
+# ৪. বিল্ড হওয়া গেম ফাইল GitHub Artifacts-এ সেভ করা
+- name: Upload Compiled Game Build
+uses: actions/upload-artifact@v4
+with:
+name: FC27-Windows-Build
+path: build/StandaloneWindows64
